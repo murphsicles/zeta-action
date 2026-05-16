@@ -1,0 +1,11 @@
+name: Zeta Language Setup
+on: [push, pull_request]
+jobs:
+  zetafy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: murphsicles/zeta-action@v1
+        with:
+          setup-gitattributes: 'true'
+          check-syntax: 'true'

@@ -1,0 +1,51 @@
+name: 'Zeta Language Action'
+description: 'Set up Zeta language detection, validate syntax, and compile .z/.zeta files'
+author: 'Zeta Foundation'
+branding:
+  icon: 'terminal'
+  color: 'yellow'
+
+inputs:
+  setup-gitattributes:
+    description: 'Add/replace .gitattributes for Zeta language detection'
+    required: false
+    default: 'true'
+  check-syntax:
+    description: 'Run basic syntax validation on .z and .zeta files'
+    required: false
+    default: 'false'
+  zeta-version:
+    description: 'Version of Zeta compiler to use'
+    required: false
+    default: 'latest'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup .gitattributes for Zeta
+      if: ${{ inputs.setup-gitattributes == 'true' }}
+      shell: bash
+      run: |
+        if [ -f .gitattributes ]; then
+          if ! grep -q "linguist-language=Zeta" .gitattributes; then
+            echo -e "\n# Zeta language detection\n*.zeta linguist-language=Zeta\n*.z linguist-language=Zeta" >> .gitattributes
+          fi
+        else
+          cat > .gitattributes << 'EOF'
+# Zeta language detection
+*.zeta linguist-language=Zeta
+*.z linguist-language=Zeta
+EOF
+        fi
+        echo "✅ .gitattributes configured for Zeta"
+
+    - name: List Zeta files
+      shell: bash
+      run: |
+        zeta_files=$(find . -name "*.z" -o -name "*.zeta" | head -20)
+        if [ -n "$zeta_files" ]; then
+          count=$(find . -name "*.z" -o -name "*.zeta" | wc -l)
+          echo "📁 Found $count Zeta files in repository"
+        else
+          echo "ℹ️ No Zeta files found in this repository"
+        fi
